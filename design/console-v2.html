@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wecom-inbox 管理台 v2 设计稿</title>
+<style>
+:root{--bg:#f4f5f7;--side:#fbfbfc;--card:#fff;--fg:#1c2026;--muted:#6c7480;--faint:#9aa1ad;--line:#e6e8ec;--accent:#3b5bdb;--accent-bg:#edf1ff;--ok:#1a9c5b;--ok-bg:#e6f6ee;--warn:#b7791f;--warn-bg:#fdf4e3;--bad:#d64545;--bad-bg:#fdecec;--bubble:#f1f3f6;--mine:#e3ebff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.app{display:grid;grid-template-columns:216px 1fr;min-height:100vh}
+/* 侧栏 */
+aside{background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand b{font-size:15px}.brand small{display:block;color:var(--faint);font-size:11px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer;border:0;background:none;font:inherit;text-align:left;width:100%}
+.nav:hover{background:var(--bubble)}.nav.on{background:var(--accent-bg);color:var(--accent);font-weight:600}
+.nav .ic{width:18px;text-align:center}.nav .badge{margin-left:auto}
+.sep{font-size:11px;color:var(--faint);padding:14px 10px 4px}
+.conn{margin-top:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+/* 主区 */
+main{padding:22px 28px 60px;max-width:1180px;width:100%}
+.page{display:none}.page.on{display:block}
+.head{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px}
+.head h1{font-size:20px;margin:0}.head p{margin:0;color:var(--muted);font-size:13px}.head .right{margin-left:auto;display:flex;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.3fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.stat .l{color:var(--muted);font-size:12px}.stat .n{font-size:24px;font-weight:650;margin-top:2px}.stat .s{font-size:12px;color:var(--faint)}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--bubble);color:var(--muted);white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.acc{background:var(--accent-bg);color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 13px;border-radius:8px;cursor:pointer;font:inherit;white-space:nowrap;flex:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.ghost{border-color:transparent;color:var(--accent);padding:6px 4px}
+.btn.danger{color:var(--bad)}
+.muted{color:var(--muted)}.hint{color:var(--faint);font-size:12px}
+.row{display:flex;align-items:center;gap:10px}.sp{margin-left:auto}
+.list>div{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.list>div:last-child{border:0}
+.ava{width:30px;height:30px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+.ava.g{background:var(--ok-bg);color:var(--ok)}
+.step{display:flex;gap:10px;align-items:center;padding:8px 0}.step i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}
+.step .y{background:var(--ok-bg);color:var(--ok)}.step .n{background:var(--warn-bg);color:var(--warn)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--bubble);padding:1px 6px;border-radius:5px}
+.bar{height:6px;border-radius:9px;background:var(--bubble);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+table{width:100%;border-collapse:collapse}th{font-size:12px;color:var(--faint);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border:0}tr.sel td{background:var(--accent-bg)}
+input,select,textarea{width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--fg);font:inherit}
+textarea{min-height:64px;resize:vertical}
+label{display:block;font-weight:550;margin:14px 0 5px}label:first-child{margin-top:0}
+.field2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+/* 收件箱 */
+.inbox{display:grid;grid-template-columns:280px 1fr;height:calc(100vh - 150px);min-height:480px;padding:0;overflow:hidden}
+.convs{border-right:1px solid var(--line);overflow:auto}
+.conv{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}.conv.on{background:var(--accent-bg)}
+.conv .t{font-weight:600}.conv .p{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.conv .m{margin-left:auto;text-align:right;font-size:11px;color:var(--faint)}
+.thread{display:flex;flex-direction:column}
+.thead{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.msgs{flex:1;overflow:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.day{align-self:center;font-size:11px;color:var(--faint)}
+.b{max-width:70%;padding:8px 12px;border-radius:12px;background:var(--bubble)}.b small{display:block;color:var(--faint);font-size:11px;margin-top:2px}
+.b.me{align-self:flex-end;background:var(--mine)}
+.file{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;margin-top:4px}
+.compose{border-top:1px solid var(--line);padding:12px 18px}
+.draft{border:1px dashed var(--accent);background:var(--accent-bg);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+/* 任务 */
+.tasks{display:grid;grid-template-columns:1fr 1.15fr;gap:14px}
+.log{background:#11151c;color:#cfd6e4;border-radius:10px;padding:12px;font:12px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-height:230px;overflow:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:#fff;margin:0 6px 6px 0}
+.chip b{font-weight:600}.chip .x{color:var(--faint);cursor:pointer}
+/* 设置 */
+.settings{display:grid;grid-template-columns:180px 1fr;gap:18px}
+.sub{display:flex;flex-direction:column;gap:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg span{padding:6px 14px;cursor:pointer;background:#fff}.seg span.on{background:var(--accent);color:#fff}
+.opt{border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}.opt.on{border-color:var(--accent);background:var(--accent-bg)}
+.opt b{display:block}.opt small{color:var(--muted)}
+.savebar{position:sticky;bottom:0;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(20,30,60,.08)}
+.new{font-size:10px;background:var(--bad);color:#fff;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:middle}
+.note{position:fixed;right:16px;bottom:16px;background:#1c2026;color:#fff;font-size:12px;padding:8px 12px;border-radius:8px;opacity:.9}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">W</div><div><b>wecom-inbox</b><small>本机管理台</small></div></div>
+  <button class="nav on" data-p="home"><span class="ic">◎</span>总览</button>
+  <button class="nav" data-p="inbox"><span class="ic">✉</span>收件箱<span class="badge acc">3</span></button>
+  <button class="nav" data-p="tasks"><span class="ic">▶</span>智能体任务<span class="badge ok">1 运行</span></button>
+  <button class="nav" data-p="people"><span class="ic">☺</span>成员与权限</button>
+  <div class="sep">配置</div>
+  <button class="nav" data-p="settings"><span class="ic">⚙</span>设置</button>
+  <button class="nav" data-p="guide"><span class="ic">?</span>指令速查</button>
+  <div class="conn"><span class="dot"></span><b style="color:var(--fg)">已连接企业微信</b><br>心跳 12 秒前 · 主人 张三</div>
+</aside>
+
+<main>
+<!-- ============ 总览 ============ -->
+<section class="page on" id="home">
+  <div class="head"><div><h1>总览</h1><p>机器人运行情况一眼看清</p></div></div>
+  <div class="grid g4">
+    <div class="card stat"><div class="l">长连接</div><div class="n" style="color:var(--ok)">在线</div><div class="s">已连续运行 3 天 4 小时</div></div>
+    <div class="card stat"><div class="l">今日消息</div><div class="n">18</div><div class="s">累计 342 · 3 条未读</div></div>
+    <div class="card stat"><div class="l">智能体任务</div><div class="n">1 <span style="font-size:14px;color:var(--muted)">运行</span> · 2 <span style="font-size:14px;color:var(--muted)">排队</span></div><div class="s">今日完成 5 · 失败 0</div></div>
+    <div class="card stat"><div class="l">AI 起草</div><div class="n" style="font-size:18px;margin-top:8px">DeepSeek</div><div class="s">今日起草 7 次 · 平均 3.2 秒</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card">
+      <h2>最近消息 <button class="btn ghost sp" data-go="inbox">全部 →</button></h2>
+      <div class="list">
+        <div><div class="ava">李</div><div><b>李四</b> <span class="hint">私聊 · 10:42</span><br><span class="muted">明天的报价单能发我一下吗？</span></div><span class="badge acc sp">未读</span></div>
+        <div><div class="ava g">群</div><div><b>王五</b> <span class="hint">项目群 · 10:15</span><br><span class="muted">@机器人 会议纪要整理好了吗</span></div><span class="badge acc sp">未读</span></div>
+        <div><div class="ava">赵</div><div><b>赵六</b> <span class="hint">私聊 · 09:30</span><br><span class="muted">[文件] 测试报告_v3.pdf</span></div><span class="badge sp">已回复</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>开通进度</h2>
+      <div class="step"><i class="y">✓</i><div>机器人已连接 <span class="hint">BotID …OpS4</span></div></div>
+      <div class="step"><i class="y">✓</i><div>已设置主人 <span class="hint">张三</span></div></div>
+      <div class="step"><i class="y">✓</i><div>AI 起草已接入 <span class="hint">DeepSeek · deepseek-chat</span></div></div>
+      <div class="step"><i class="n">!</i><div>智能体：还没有添加工作目录</div><button class="btn sp" data-go="settings">去设置</button></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2>进行中的任务 <button class="btn ghost sp" data-go="tasks">全部 →</button></h2>
+    <div class="list">
+      <div><span class="badge ok">运行中</span><div style="flex:1"><b>#12</b> 给管理台加导出 CSV 按钮 <span class="hint">wecom-inbox · 张三 · 已用 4 分 12 秒</span><div class="bar" style="margin-top:6px"><i style="width:55%"></i></div></div><button class="btn danger">停止</button></div>
+      <div><span class="badge">排队</span><div style="flex:1"><b>#13</b> 跑一遍全部测试并汇总 <span class="hint">website · 李四发起</span></div><button class="btn">取消</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 收件箱 ============ -->
+<section class="page" id="inbox">
+  <div class="head"><div><h1>收件箱</h1><p>按会话查看发给机器人的消息，直接在这里回复</p></div>
+    <div class="right"><input placeholder="搜索消息、成员…" style="width:220px"><select style="width:auto"><option>全部</option><option>未读</option><option>私聊</option><option>群聊</option></select></div></div>
+  <div class="card inbox">
+    <div class="convs">
+      <div class="conv on"><div class="ava">李</div><div><div class="t">李四</div><div class="p">明天的报价单能发我一下吗？</div></div><div class="m">10:42<br><span class="badge acc">2</span></div></div>
+      <div class="conv"><div class="ava g">群</div><div><div class="t">项目群</div><div class="p">王五：@机器人 会议纪要整理好了吗</div></div><div class="m">10:15<br><span class="badge acc">1</span></div></div>
+      <div class="conv"><div class="ava">赵</div><div><div class="t">赵六</div><div class="p">[文件] 测试报告_v3.pdf</div></div><div class="m">09:30</div></div>
+      <div class="conv"><div class="ava">?</div><div><div class="t">未知(u_8fa2…)</div><div class="p">你好，请问…</div></div><div class="m">昨天<br><span class="badge warn">待起名</span></div></div>
+    </div>
+    <div class="thread">
+      <div class="thead"><div class="ava">李</div><div><b>李四</b> <span class="hint">业务部 · 私聊</span></div><button class="btn sp">导出聊天</button></div>
+      <div class="msgs">
+        <div class="day">今天</div>
+        <div class="b">在吗？<small>10:40</small></div>
+        <div class="b">明天的报价单能发我一下吗？<small>10:42</small></div>
+        <div class="b me">好的，报价单我今天下班前发你。<small>10:44 · 机器人代回复（AI 起草）</small></div>
+        <div class="b">好的，谢谢<div class="file">📎 需求清单.xlsx <span class="hint">24 KB</span></div><small>10:45</small></div>
+      </div>
+      <div class="compose">
+        <div class="draft"><div class="row"><b>AI 草稿</b><span class="hint">根据你的指示「说周四前给他」生成</span><button class="btn ghost sp">重写</button></div>收到清单了，我核对一下，周四前把报价给你。</div>
+        <div class="row"><input placeholder="写怎么回（交给 AI 起草），或直接写原话…"><button class="btn">AI 起草</button><button class="btn primary">发送</button></div>
+        <div class="hint" style="margin-top:6px">和企业微信里「引用提醒 → 写怎么回 → 发」是同一套流程；草稿 30 分钟内有效 <span class="new">新</span> 管理台内直接回复</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 任务 ============ -->
+<section class="page" id="tasks">
+  <div class="head"><div><h1>智能体任务</h1><p>让本机的 Codex 等命令行智能体在指定目录里干活</p></div>
+    <div class="right"><span class="badge ok" style="padding:5px 10px">已开启 · 沙盒：可改工作目录</span></div></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row"><select style="width:220px"><option>wecom-inbox</option><option>website</option></select>
+      <input placeholder="要做的事，例如：给管理台加一个导出 CSV 的按钮，并补上测试"><button class="btn primary" style="white-space:nowrap">开始任务</button></div>
+  </div>
+  <div class="tasks">
+    <div class="card">
+      <h2>任务列表 <span class="sp seg" style="font-weight:400"><span class="on">全部</span><span>进行中</span><span>已结束</span></span></h2>
+      <table>
+        <tr><th>编号</th><th>状态</th><th>内容</th><th>发起</th></tr>
+        <tr><td>#13</td><td><span class="badge">排队</span></td><td>跑一遍全部测试并汇总<div class="hint">website</div></td><td>李四</td></tr>
+        <tr class="sel"><td>#12</td><td><span class="badge ok">运行中</span></td><td>给管理台加导出 CSV 按钮<div class="hint">wecom-inbox · 4 分 12 秒</div></td><td>张三</td></tr>
+        <tr><td>#11</td><td><span class="badge acc">完成</span></td><td>修复登录页报错<div class="hint">website · 2 分 05 秒</div></td><td>张三</td></tr>
+        <tr><td>#10</td><td><span class="badge bad">失败</span></td><td>升级依赖并跑测试<div class="hint">website · 退出码 1</div></td><td>管理台</td></tr>
+        <tr><td>#9</td><td><span class="badge warn">中断</span></td><td>整理 README<div class="hint">wecom-inbox · 服务重启</div></td><td>张三</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>#12 给管理台加导出 CSV 按钮 <span class="badge ok">运行中</span><button class="btn danger sp">停止</button></h2>
+      <div class="hint">~/Projects/wecom-inbox · 企业微信发起（张三）· 10:31 开始 · 已用 4 分 12 秒</div>
+      <label>实时日志</label>
+      <div class="log">读取 console.py、console.html …
+计划：1) 新增 /api/export 接口 2) 页面加按钮 3) 补测试
+修改 console.py (+38)
+修改 console.html (+21)
+运行 tests/test_console.py …▍</div>
+      <label>结果</label><div class="muted">任务完成后显示摘要和改动的文件</div>
+      <label>接着做</label>
+      <div class="row"><input placeholder="在这个任务基础上继续，例如：再加按日期筛选"><button class="btn">继续</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 成员与权限 ============ -->
+<section class="page" id="people">
+  <div class="head"><div><h1>成员与权限</h1><p>谁是主人、谁能指挥智能体，都在这一页定</p></div><div class="right"><input placeholder="搜索成员…" style="width:200px"></div></div>
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card"><b>主人</b><div class="hint">收转发提醒；指挥回复和智能体；全局只有 1 人</div></div>
+    <div class="card"><b>可指挥</b><div class="hint">可让智能体干活，只能管自己发起的任务</div></div>
+    <div class="card"><b>普通</b><div class="hint">消息只存档并转发给主人</div></div>
+  </div>
+  <div class="card">
+    <table>
+      <tr><th>成员 / 群</th><th>类型</th><th>最近消息</th><th>权限</th><th></th></tr>
+      <tr><td><div class="row"><div class="ava">张</div><b>张三</b></div></td><td><span class="badge">个人</span></td><td class="muted">今天 10:44</td><td><select style="width:130px"><option>主人</option></select></td><td><button class="btn ghost">改名</button></td></tr>
+      <tr><td><div class="row"><div class="ava">李</div><b>李四</b></div></td><td><span class="badge">个人</span></td><td class="muted">今天 10:45</td><td><select style="width:130px"><option>可指挥</option><option>普通</option><option>主人</option></select></td><td><button class="btn ghost">改名</button></td></tr>
+      <tr><td><div class="row"><div class="ava">赵</div><b>赵六</b></div></td><td><span class="badge">个人</span></td><td class="muted">今天 09:30</td><td><select style="width:130px"><option>普通</option><option>可指挥</option><option>主人</option></select></td><td><button class="btn ghost">改名</button></td></tr>
+      <tr><td><div class="row"><div class="ava g">群</div><b>项目群</b></div></td><td><span class="badge ok">群</span></td><td class="muted">今天 10:15</td><td class="hint">—</td><td><button class="btn ghost">改名</button></td></tr>
+      <tr><td><div class="row"><div class="ava">?</div><b style="color:var(--warn)">未知(u_8fa2…)</b></div></td><td><span class="badge">个人</span></td><td class="muted">昨天 17:20</td><td><select style="width:130px"><option>普通</option></select></td><td><button class="btn">起名</button></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 设置 ============ -->
+<section class="page" id="settings">
+  <div class="head"><div><h1>设置</h1><p>保存后立即生效，服务会自动重连</p></div></div>
+  <div class="settings">
+    <div class="sub">
+      <button class="nav" data-s="s-bot">机器人连接 <span class="badge ok">正常</span></button>
+      <button class="nav" data-s="s-ai">AI 起草 <span class="badge ok">已接入</span></button>
+      <button class="nav on" data-s="s-agent">智能体 <span class="badge warn">待完善</span></button>
+      <button class="nav" data-s="s-sys">系统</button>
+    </div>
+    <div>
+      <div class="card spage" id="s-bot" style="display:none">
+        <h2>机器人连接</h2>
+        <div class="hint">企业微信管理后台 → 智能机器人 → API 模式选「长连接」后获得。密钥只写不读。</div>
+        <label>BotID</label><div class="row"><input placeholder="留空表示不修改"><span class="badge ok">已设置 …OpS4 · 钥匙串</span></div>
+        <label>Secret</label><div class="row"><input type="password" placeholder="留空表示不修改"><span class="badge ok">已设置 …hLCc · 钥匙串</span></div>
+        <label>连接测试</label><div class="row"><button class="btn">立即重连</button><span class="hint">上次连接成功：今天 08:02</span></div>
+      </div>
+      <div class="card spage" id="s-ai" style="display:none">
+        <h2>AI 起草</h2>
+        <label>接入方式</label>
+        <div class="grid g4"><div class="opt"><b>关闭</b><small>只能原话直发</small></div><div class="opt on"><b>OpenAI 兼容接口</b><small>DeepSeek / 通义 / 混元…</small></div><div class="opt"><b>命令行工具</b><small>带非交互模式的 AI</small></div><div class="opt"><b>claude 命令行</b><small>本机已登录</small></div></div>
+        <label>服务商预设 <span class="new">新</span></label><div class="seg"><span class="on">DeepSeek</span><span>通义千问</span><span>腾讯混元</span><span>智谱</span><span>Kimi</span><span>Ollama</span><span>自定义</span></div>
+        <div class="field2"><div><label>接口地址</label><input value="https://api.deepseek.com/v1"></div><div><label>模型名</label><input value="deepseek-chat"></div></div>
+        <label>API Key</label><div class="row"><input type="password" placeholder="留空表示不修改"><span class="badge ok">已设置 …a9f2 · 管理台</span></div>
+        <label>起草风格</label><textarea placeholder="留空用默认。{owner} 会替换成主人名字"></textarea>
+        <label>试一下</label><div class="row"><button class="btn">试起草</button><span class="muted">✅ 好的，明天的报价我今天下班前发你。 <span class="hint">3.1 秒</span></span></div>
+      </div>
+      <div class="card spage" id="s-agent">
+        <h2>智能体 <span class="sp seg" style="font-weight:400"><span>关闭</span><span class="on">开启</span></span></h2>
+        <div class="field2"><div><label>触发词</label><input value="codex"><div class="hint">企业微信里发 <code>codex：要做的事</code></div></div>
+          <div><label>谁能指挥</label><div class="row"><span class="badge acc" style="padding:5px 10px">主人 + 1 位成员</span><button class="btn ghost" data-go="people">在「成员与权限」里设置 →</button></div></div></div>
+        <label>允许的工作目录</label>
+        <div><span class="chip"><b>wecom-inbox</b><span class="hint">~/Projects/wecom-inbox</span><span class="badge acc">默认</span><span class="x">✕</span></span><span class="chip"><b>website</b><span class="hint">~/Projects/website</span><span class="x">✕</span></span><button class="btn">＋ 添加目录…</button></div>
+        <label>沙盒级别</label>
+        <div class="grid g3"><div class="opt"><b>只读</b><small>只能看，不能改</small></div><div class="opt on"><b>可改工作目录</b><small>推荐</small></div><div class="opt"><b style="color:var(--bad)">完全访问</b><small>危险，保存时二次确认</small></div></div>
+        <div class="field2"><div><label>同时运行数</label><input value="1"></div><div><label>单个任务超时（分钟）</label><input value="60"></div></div>
+        <label>智能体命令 <span class="hint" style="font-weight:400">高级 · 默认 Codex，可换成其他命令行智能体</span></label>
+        <input value="codex exec --skip-git-repo-check --sandbox {sandbox} --cd {dir} -" style="font-family:ui-monospace,Menlo,monospace;font-size:12px">
+        <div class="row" style="margin-top:8px"><button class="btn">检测命令是否可用 <span class="new">新</span></button><span class="badge bad">未找到 codex 命令</span></div>
+      </div>
+      <div class="card spage" id="s-sys" style="display:none">
+        <h2>系统</h2>
+        <div class="field2"><div><label>主人名字（起草口吻）</label><input value="张三"></div><div><label>时区</label><input value="Asia/Shanghai"></div></div>
+        <div class="field2"><div><label>管理台端口</label><input value="8765"><div class="hint">改端口需重启服务</div></div><div><label>姓名识别</label><select><option>用本机 wecom-cli 自动识别</option></select></div></div>
+        <label>访问令牌</label><div class="row"><button class="btn">重置令牌 <span class="new">新</span></button><span class="hint">重置后需用新链接重新打开管理台</span></div>
+        <label>数据</label><div class="row"><button class="btn">导出存档 <span class="new">新</span></button><button class="btn">查看运行日志 <span class="new">新</span></button><span class="hint">存档 342 条 · 附件 86 MB</span></div>
+      </div>
+      <div class="savebar"><span class="badge warn">有未保存的修改</span><span class="hint">智能体：新增 1 个目录</span><button class="btn sp">放弃</button><button class="btn primary">保存并应用</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 指令速查 ============ -->
+<section class="page" id="guide">
+  <div class="head"><div><h1>指令速查</h1><p>在企业微信里私聊机器人时可以用的指令</p></div></div>
+  <div class="grid g2" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h2>回复同事</h2><table>
+      <tr><td style="width:46%">引用 📩 提醒 + 写怎么回</td><td class="muted">AI 起草，回「发」才发出</td></tr>
+      <tr><td><code>回复 李四：今天下班前发</code></td><td class="muted">点名起草</td></tr>
+      <tr><td><code>回复 李四：原话 收到</code></td><td class="muted">不经 AI，一字不改直接发</td></tr>
+      <tr><td><code>发</code> / <code>取消</code> / 直接说意见</td><td class="muted">发送草稿 / 放弃 / 改稿</td></tr></table></div>
+    <div class="card"><h2>指挥智能体</h2><table>
+      <tr><td style="width:46%"><code>codex：修复登录页报错</code></td><td class="muted">在默认目录开始任务</td></tr>
+      <tr><td><code>codex@website：…</code></td><td class="muted">在指定目录开始</td></tr>
+      <tr><td><code>任务列表</code> / <code>#12</code></td><td class="muted">看最近任务 / 某个任务结果</td></tr>
+      <tr><td><code>停止 #12</code></td><td class="muted">终止或取消排队</td></tr>
+      <tr><td><code>继续 #12：再加个筛选</code></td><td class="muted">接着上次的结果做</td></tr></table></div>
+  </div>
+</section>
+</main>
+</div>
+<div class="note">设计稿 · 数据均为示例 · 左侧导航可点击</div>
+<script>
+const show = p => { document.querySelectorAll('aside .nav').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === p)); window.scrollTo(0, 0); };
+document.querySelectorAll('aside .nav').forEach(b => b.onclick = () => show(b.dataset.p));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+document.querySelectorAll('.sub .nav').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.sub .nav').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.spage').forEach(x => x.style.display = x.id === b.dataset.s ? '' : 'none'); });
+if (location.hash) show(location.hash.slice(1));
+</script>
+</body>
+</html>

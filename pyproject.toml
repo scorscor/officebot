@@ -1,0 +1,10 @@
+[project]
+name = "officebot"
+version = "0.2.0"
+description = "OfficeBot：基于企业微信的办公机器人，一句话把事交给各台电脑上的智能体去办"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "cryptography>=50.0.2",
+    "websockets>=17.4",
+]

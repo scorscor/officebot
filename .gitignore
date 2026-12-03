@@ -1,0 +1,23 @@
+# 运行环境
+.venv/
+__pycache__/
+
+# 本机配置和密钥（模板见 config.example.toml）
+config.toml
+secrets.json
+console_token
+console_totp
+
+# 数据：数据库、聊天存档、附件、日志、运行状态
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+archive/
+media/
+*.log
+status.*
+
+# 测试不随项目发布（另存在项目外）
+tests/

@@ -1,0 +1,31 @@
+# 复制为 config.toml 后修改。config.toml 不进 git。
+
+# 存档日期、"今天"按哪个时区算
+timezone = "Asia/Shanghai"
+
+# 本机装了 wecom-cli 且已授权（同一个机器人）时，自动推断发送人姓名；没有就显示"未知(…)"，可用 name 命令补
+use_wecom_cli = true
+
+# 主人名字，用于主智能体代写回复的口吻；不填则用存档里推断出的名字
+# owner_name = "张三"
+
+# 管理台端口
+# console_port = 8765
+
+# 管理台监听地址：默认只有本机能打开（127.0.0.1）。要让局域网 / Tailscale 里的其他电脑、手机、节点访问，改成 "0.0.0.0"
+# console_host = "0.0.0.0"
+
+# 除本机外，允许用哪些地址打开管理台（这台电脑的局域网 IP、Tailscale 地址或域名，不带 http:// 和端口）。
+# 其他电脑接入节点时也用这些地址连总机。只改了 console_host 而这里没填，别的电脑打开会被拒绝
+# console_allowed_hosts = ["192.168.1.10", "100.64.0.10"]
+#
+# 也可以用环境变量 WECOM_CONSOLE_HOST / WECOM_CONSOLE_ALLOWED_HOSTS（逗号分隔）设置，环境变量优先。
+# 这两项改完要重启服务才生效。
+
+[bot]
+# 智能机器人（API 模式 → 长连接）的 BotID / Secret。
+# 读取顺序：环境变量 WECOM_BOT_ID / WECOM_BOT_SECRET → 这里 → macOS 钥匙串 service=wecom-inbox account=bot_id/secret
+# 不建议把 secret 明文写在这里
+# bot_id = ""
+# secret = ""
+
