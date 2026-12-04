@@ -17,7 +17,7 @@ aside{background:var(--side);border-right:1px solid var(--line);padding:18px 12p
 .brand b{font-size:15px}.brand small{display:block;color:var(--faint);font-size:11px}
 .nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer;border:0;background:none;font:inherit;text-align:left;width:100%}
 .nav:hover{background:var(--bubble)}.nav.on{background:var(--accent-bg);color:var(--accent);font-weight:600}
-.nav .ic{width:18px;text-align:center}.nav .badge{margin-left:auto}
+.nav .ic{width:18px;height:18px;display:inline-flex;flex:none}.nav .ic svg{width:18px;height:18px}.nav .badge{margin-left:auto}
 .sep{font-size:11px;color:var(--faint);padding:14px 10px 4px}
 .conn{margin-top:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:12px;color:var(--muted)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
@@ -29,6 +29,7 @@ main{padding:22px 28px 60px;max-width:1180px;width:100%}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .card h2{font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.3fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.stat{display:flex;gap:14px;align-items:flex-start}.stat .sb{min-width:0;flex:1}.stat .si{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--accent-bg);color:var(--accent)}.stat .si svg{width:20px;height:20px}.si.si-ok{background:var(--ok-bg);color:var(--ok)}.si.si-warn{background:var(--warn-bg);color:var(--warn)}.si.si-violet{background:#f3edff;color:#7048e8}
 .stat .l{color:var(--muted);font-size:12px}.stat .n{font-size:24px;font-weight:650;margin-top:2px}.stat .s{font-size:12px;color:var(--faint)}
 .badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--bubble);color:var(--muted);white-space:nowrap}
 .badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.bad{background:var(--bad-bg);color:var(--bad)}.badge.acc{background:var(--accent-bg);color:var(--accent)}
@@ -88,12 +89,14 @@ main{max-width:1440px;min-width:0}
 aside{z-index:2}.grid>*{min-width:0}.head .right{flex-wrap:wrap}
 .page{min-width:0}.row>input,.row>textarea{min-width:0;flex:1}.field2>div{min-width:0}
 .empty{color:var(--muted);text-align:center;padding:32px 16px;font-size:13px}
+.empty::before{content:"";display:block;width:56px;height:56px;margin:0 auto 12px;border-radius:14px;background:var(--bubble) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa1ad' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13l3-8h12l3 8v6H3z'/%3E%3Cpath d='M3 13h5l1 2h6l1-2h5'/%3E%3C/svg%3E") center/26px no-repeat}.empty.loading::before{display:none}.empty b{display:block;color:var(--fg);font-weight:600;font-size:14px}.empty small{display:block;margin-top:4px;color:var(--faint);font-size:12px}
 .sec{display:flex;gap:10px;align-items:center}.sec input{min-width:0;flex:1}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--bubble);color:var(--muted)}
 .tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.bad{background:var(--bad-bg);color:var(--bad)}
 .bar.actions,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .spage .bar{display:flex;height:auto;background:none;overflow:visible;border-radius:0;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
 .spage .hint{margin:5px 0}.spage label{margin-top:16px}.spage h2{margin-bottom:14px}
+#td-full summary{cursor:pointer;color:var(--muted);font-size:12px;margin:12px 0 6px}#td-full[open] summary{color:var(--fg)}.nowrap{white-space:nowrap}
 .out{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:12px;font-size:13px}
 #test-out{display:none;margin-top:10px}
 #ag-dir-list{margin-top:8px}.chip{max-width:100%;flex-wrap:wrap}.chip .hint{overflow-wrap:anywhere}
@@ -145,17 +148,17 @@ input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:tran
 <div class="app">
 <aside aria-label="主导航">
   <div class="brand"><div class="logo">O</div><div><b>OfficeBot</b><small>办公机器人 · 管理台</small></div></div>
-  <button class="nav on" data-p="home"><span class="ic" aria-hidden="true">◎</span>总览</button>
+  <button class="nav on" data-p="home"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>总览</button>
   <div class="sep">消息</div>
-  <button class="nav" data-p="inbox"><span class="ic" aria-hidden="true">✉</span>收件箱<span class="badge" id="nav-messages">—</span></button>
+  <button class="nav" data-p="inbox"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/></svg></span>收件箱<span class="badge" id="nav-messages">—</span></button>
   <div class="sep">智能体</div>
-  <button class="nav" data-p="tasks"><span class="ic" aria-hidden="true">▶</span>任务<span class="badge" id="nav-tasks">—</span></button>
-  <button class="nav" data-p="nodes"><span class="ic" aria-hidden="true">⬡</span>节点<span class="badge" id="nav-nodes">—</span></button>
-  <button class="nav" data-p="memory"><span class="ic" aria-hidden="true">▤</span>记忆库<span class="badge" id="nav-memory">—</span></button>
+  <button class="nav" data-p="tasks"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>任务<span class="badge" id="nav-tasks">—</span></button>
+  <button class="nav" data-p="nodes"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>节点<span class="badge" id="nav-nodes">—</span></button>
+  <button class="nav" data-p="memory"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a2 2 0 012 2v14H7a2 2 0 01-2-2z"/><path d="M5 18a2 2 0 012-2h11"/><path d="M9 8h5"/></svg></span>记忆库<span class="badge" id="nav-memory">—</span></button>
   <div class="sep">管理</div>
-  <button class="nav" data-p="people"><span class="ic" aria-hidden="true">☺</span>成员与权限</button>
-  <button class="nav" data-p="settings"><span class="ic" aria-hidden="true">⚙</span>设置</button>
-  <button class="nav" data-p="guide"><span class="ic" aria-hidden="true">?</span>指令速查</button>
+  <button class="nav" data-p="people"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7"/><path d="M18 14.5a6.5 6.5 0 013.5 5.5"/></svg></span>成员与权限</button>
+  <button class="nav" data-p="settings"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>设置</button>
+  <button class="nav" data-p="guide"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5"/><path d="M12 17h.01"/></svg></span>指令速查</button>
   <div class="conn"><span id="connection-dot" class="dot off"></span><b id="pill">正在连接管理台…</b><span class="hint" id="connection-detail">加载运行状态</span></div>
 </aside>
 <main>
@@ -163,16 +166,16 @@ input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:tran
 <section class="page on" id="home">
   <div class="head"><div><h1>总览</h1><p>机器人运行情况一眼看清</p></div><div class="right"><button class="btn" id="reconnect">重新连接</button><button class="btn" data-logs>查看日志</button><button class="btn" id="refresh-all">刷新</button></div></div>
   <div class="grid g4">
-    <div class="card stat"><div class="l">长连接</div><div class="n" id="s-online">—</div><div class="s" id="s-detail">正在获取状态</div></div>
-    <div class="card stat"><div class="l">今日消息</div><div class="n" id="s-today">—</div><div class="s">累计存档 <span id="s-total">—</span> 条</div></div>
-    <div class="card stat"><div class="l">智能体任务</div><div class="n" id="stat-agent">—</div><div class="s" id="s-agent-detail">正在获取配置</div></div>
-    <div class="card stat"><div class="l">回复方案</div><div class="n" id="stat-ai">—</div><div class="s" id="s-ai-detail">正在获取配置</div></div>
+    <div class="card stat"><div class="si" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a15 15 0 0120 0"/><path d="M5 12.5a10 10 0 0114 0"/><path d="M8.5 16a5 5 0 017 0"/><path d="M12 19.5h.01"/></svg></div><div class="sb"><div class="l">长连接</div><div class="n" id="s-online">—</div><div class="s" id="s-detail">正在获取状态</div></div></div>
+    <div class="card stat"><div class="si si-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></div><div class="sb"><div class="l">今日消息</div><div class="n" id="s-today">—</div><div class="s">累计存档 <span id="s-total">—</span> 条</div></div></div>
+    <div class="card stat"><div class="si si-warn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><div class="sb"><div class="l">智能体任务</div><div class="n" id="stat-agent">—</div><div class="s" id="s-agent-detail">正在获取配置</div></div></div>
+    <div class="card stat"><div class="si si-violet" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg></div><div class="sb"><div class="l">回复方案</div><div class="n" id="stat-ai">—</div><div class="s" id="s-ai-detail">正在获取配置</div></div></div>
   </div>
   <div class="grid g2" style="margin-top:14px">
-    <div class="card"><h2>最近消息 <button class="btn ghost sp" data-go="inbox">全部 →</button></h2><div id="recent-messages"><div class="empty">正在加载消息…</div></div></div>
-    <div class="card"><h2>开通进度</h2><div id="setup-progress"><div class="empty">正在加载配置…</div></div></div>
+    <div class="card"><h2>最近消息 <button class="btn ghost sp" data-go="inbox">全部 →</button></h2><div id="recent-messages"><div class="empty loading">正在加载消息…</div></div></div>
+    <div class="card"><h2>开通进度</h2><div id="setup-progress"><div class="empty loading">正在加载配置…</div></div></div>
   </div>
-  <div class="card" style="margin-top:14px"><h2>进行中的任务 <button class="btn ghost sp" data-go="tasks">全部 →</button></h2><div id="active-tasks"><div class="empty">正在加载任务…</div></div></div>
+  <div class="card" style="margin-top:14px"><h2>进行中的任务 <button class="btn ghost sp" data-go="tasks">全部 →</button></h2><div id="active-tasks"><div class="empty loading">正在加载任务…</div></div></div>
 </section>
 <section class="page" id="inbox">
   <div class="head"><div><h1>收件箱</h1><p>按成员和群查看消息与附件</p></div><div class="right filters">
@@ -181,7 +184,7 @@ input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:tran
     <select id="days" aria-label="消息时间范围"><option value="1">今天</option><option value="7" selected>最近 7 天</option><option value="30">最近 30 天</option><option value="90">最近 90 天</option></select>
     <button class="btn" id="export-conversation">导出会话</button><button class="btn" id="reload-msgs">刷新</button>
   </div></div>
-  <div class="card inbox"><div class="convs" id="conversation-list"><div class="empty">正在加载会话…</div></div><div class="thread">
+  <div class="card inbox"><div class="convs" id="conversation-list"><div class="empty loading">正在加载会话…</div></div><div class="thread">
     <div class="thead" id="conversation-head"><b>选择一个会话</b></div>
     <div class="msgs" id="msg-list"><div class="empty">从左侧选择会话查看消息</div></div>
     <div class="compose" id="reply-compose" hidden>
@@ -194,10 +197,10 @@ input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:tran
 <section class="page" id="tasks">
   <div class="head"><div><h1>智能体任务</h1><p>让本机或节点上的智能体在指定目录里干活</p></div><div class="right"><span class="badge" id="task-config">正在获取配置</span></div></div>
   <div class="card" style="margin-bottom:14px"><div class="row new-task"><select id="t-dir" aria-label="在哪里执行" title="在哪里执行：本机目录或节点" style="width:300px"></select><input id="t-prompt" aria-label="任务要求" placeholder="要做的事，例如：修复登录页报错并补上测试"><button class="btn primary" id="t-submit" disabled>开始任务</button></div><div class="hint" id="t-hint" style="margin-top:8px"></div></div>
-  <div class="tasks"><div class="card"><h2>任务列表 <select class="sp task-filter" id="task-filter" aria-label="筛选任务状态"><option value="all">全部</option><option value="active">进行中</option><option value="ended">已结束</option></select><button class="btn ghost" id="t-reload">刷新</button></h2><div class="table-wrap" id="t-list"><div class="empty">正在加载任务…</div></div></div>
+  <div class="tasks"><div class="card"><h2>任务列表 <select class="sp task-filter" id="task-filter" aria-label="筛选任务状态"><option value="all">全部</option><option value="active">进行中</option><option value="ended">已结束</option></select><button class="btn ghost" id="t-reload">刷新</button></h2><div class="table-wrap" id="t-list"><div class="empty loading">正在加载任务…</div></div></div>
     <div class="card" id="t-detail"><div id="task-empty" class="empty">从左侧选择任务查看详情</div><div id="task-content" hidden>
       <h2><span id="td-title"></span><button class="btn danger sp" id="td-stop" hidden>停止</button></h2><div class="hint" id="td-meta"></div>
-      <label>要求</label><div class="out" id="td-prompt"></div><label>实时日志</label><div class="log" id="td-log"></div><label>结果</label><div class="out" id="td-result"></div><div id="td-files"></div>
+      <div id="td-said-box" hidden><label>原话</label><div class="out" id="td-said"></div></div><details id="td-full"><summary id="td-full-sum">要求</summary><div class="out" id="td-prompt"></div></details><label>实时日志</label><div class="log" id="td-log"></div><label>结果</label><div class="out" id="td-result"></div><div id="td-files"></div>
       <label for="td-more">接着做</label><div class="row"><input id="td-more" placeholder="在这个任务基础上继续…"><button class="btn" id="td-continue">继续</button></div>
     </div></div>
   </div>
@@ -281,6 +284,8 @@ input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:tran
     <div class="set-row"><div><label class="t" for="ag-group_command">你和管理员在群里 @ 机器人时按指令处理</label><p class="d">和私聊下指令一样：能派任务、查任务、让智能体干活，回答、结果和文件都发回这个群，群里的人都看得到。关闭后你们在群里 @ 也和别人一样处理：下面的开关开着时主智能体仍可以把事情派出去，关掉才只用文字回答。</p></div><div class="set-ctl"><input type="checkbox" class="sw" id="ag-group_command"></div></div>
     <div class="set-row"><div><label class="t" for="ag-group_task">别人在群里 @ 机器人时也能派任务、拿文件</label><p class="d">主智能体可以把对方要办的事交给智能体去做，结果和文件发回这个群；对方也能用「任务列表 / #编号 / 停止 / 继续」管自己发起的任务。这类任务可以改文件，每次都会通知你，你可以回「停止 #编号」。注意：群里任何人都能让智能体在你的电脑上干活、把电脑上的文件发到群里。关闭后别人在群里 @ 只用文字回答。需要先打开上面的「群里有人 @ 机器人时直接回复」。</p></div><div class="set-ctl"><input type="checkbox" class="sw" id="ag-group_task"></div></div>
     <div class="set-row"><div><label class="t" for="ag-node_alert">节点掉线时提醒我</label><p class="d">节点超过 5 分钟没连上总机，就在企业微信里提醒你一次，恢复后再说一声。掉线期间派给它的任务会排队，等它回来再做。</p></div><div class="set-ctl"><input type="checkbox" class="sw" id="ag-node_alert"></div></div>
+    <div class="set-row"><div><label class="t" for="ag-session">持续会话</label><p class="d">你私聊机器人说的话，接着发到主智能体的同一个会话里，它记得前面说过、做过的事。关掉后每句话都重新开始，只靠最近几条对话接上前文。需要主智能体在节点上、用 Codex。在企业微信里回「新对话」可以重开。<br><span id="session-info" class="hint"></span> <button class="btn ghost" id="session-reset" type="button" hidden>重开对话</button></p></div><div class="set-ctl"><input type="checkbox" class="sw" id="ag-session"></div></div>
+    <div class="set-row"><div><label class="t" for="ag-merge_seconds">连发合并等待（秒）</label><p class="d">这么多秒内连着发的几句话，合成一句再交给主智能体，免得一句补充被当成另一件事。填 0 不合并（每句话立刻处理）。</p></div><div class="set-ctl sm"><input id="ag-merge_seconds" type="number" min="0" max="30" step="1"></div></div>
   </div>
   </div>
   <div class="spage" id="s-local" hidden>
@@ -364,7 +369,8 @@ function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 function fmt(iso) { return iso ? iso.replace('T', ' ').slice(0, 19) : '暂无'; }
 function shortTime(iso) { return iso ? fmt(iso).slice(5, 16) : '暂无'; }
 function basename(path) { return String(path || '').split(/[\\/]/).filter(Boolean).pop() || path; }
-function empty(text) { return `<div class="empty">${esc(text)}</div>`; }
+function ago(sec) { return sec < 60 ? '刚刚' : sec < 3600 ? Math.round(sec / 60) + ' 分钟前' : sec < 86400 ? Math.round(sec / 3600) + ' 小时前' : Math.round(sec / 86400) + ' 天前'; }
+function empty(text, desc) { const cls = String(text).startsWith('正在') ? 'empty loading' : 'empty'; return desc ? `<div class="${cls}"><b>${esc(text)}</b><small>${esc(desc)}</small></div>` : `<div class="${cls}">${esc(text)}</div>`; }
 function avatar(name, group = false) { return `<div class="ava${group ? ' g' : ''}" aria-hidden="true">${esc(group ? '群' : [...String(name || '?')][0])}</div>`; }
 async function api(path, body) {
   const opt = body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json','X-Requested-With':'wecom-inbox'}, body:JSON.stringify(body)};
@@ -392,7 +398,7 @@ async function loadNodes() {
     $('#n-host-hint').textContent = r.local_only ? '当前管理台只允许本机访问，生成的地址只有这台电脑上的智能体能用。要让其他电脑接入，需要先开放局域网或 Tailscale 访问（见 README）。' : '选择其他电脑能访问到的地址。跨网络建议用 Tailscale 地址：http 明文在不可信网络里可能被截获。';
     if (!$('#n-rename')) $('#n-list').innerHTML = NODES.length ? `<table><tr><th>节点</th><th>状态</th><th>智能体</th><th>工作目录</th><th>任务</th><th></th></tr>${NODES.map(n => `<tr>
       <td data-node-cell="${esc(n.id)}"><b>${esc(n.name)}</b> <button class="btn ghost" data-node-ren="${esc(n.id)}" data-node-name="${esc(n.name)}" style="font-size:12px">改名</button>${n.aliases.length ? `<div class="hint">别名：${esc(n.aliases.join('、'))}</div>` : ''}<div class="hint">${esc(n.platform || '')}</div></td>
-      <td><span class="badge ${n.online ? 'ok' : 'warn'}">${n.online ? '在线' : '离线'}</span><div class="hint">${n.last_seen_ago == null ? '' : n.last_seen_ago < 60 ? '刚刚' : Math.round(n.last_seen_ago / 60) + ' 分钟前'}</div></td>
+      <td><span class="badge ${n.online ? 'ok' : 'warn'}">${n.online ? '在线' : '离线'}</span><div class="hint">${n.last_seen_ago == null ? '' : ago(n.last_seen_ago)}</div></td>
       <td>${esc(n.agent || '')}</td><td>${n.dirs.map(d => `<div class="hint">${esc(d)}</div>`).join('')}</td>
       <td>${n.running} 运行 · ${n.queued} 排队</td>
       <td><button class="btn danger" data-node-del="${esc(n.id)}" data-node-name="${esc(n.name)}">移除</button></td></tr>`).join('')}</table>`
@@ -558,7 +564,7 @@ function renderStatus(s) {
 
 function fillSettings(s) {
   const ag = s.agent;
-  $('#ag-auto_propose').checked = ag.auto_propose !== false; $('#ag-group_reply').checked = ag.group_reply !== false; $('#ag-cards').checked = ag.cards !== false; $('#ag-group_command').checked = ag.group_command !== false; $('#ag-group_task').checked = ag.group_task !== false; $('#ag-node_alert').checked = ag.node_alert !== false; $('#ag-confirm_send').checked = ag.confirm_send === true; $('#ag-commander_readonly').checked = ag.commander_readonly === true; $('#ag-progress').checked = ag.progress !== false; $('#ag-stream').checked = ag.stream !== false; $('#ag-private_direct').checked = ag.private_direct === true;
+  $('#ag-auto_propose').checked = ag.auto_propose !== false; $('#ag-group_reply').checked = ag.group_reply !== false; $('#ag-cards').checked = ag.cards !== false; $('#ag-group_command').checked = ag.group_command !== false; $('#ag-group_task').checked = ag.group_task !== false; $('#ag-node_alert').checked = ag.node_alert !== false; $('#ag-session').checked = ag.session !== false; $('#ag-merge_seconds').value = ag.merge_seconds ?? 3; renderSession(); $('#ag-confirm_send').checked = ag.confirm_send === true; $('#ag-commander_readonly').checked = ag.commander_readonly === true; $('#ag-progress').checked = ag.progress !== false; $('#ag-stream').checked = ag.stream !== false; $('#ag-private_direct').checked = ag.private_direct === true;
   for (const k of ['owner_name','timezone','console_port']) $('#' + k).value = s.config[k] ?? '';
   $('#use_wecom_cli').value = s.config.use_wecom_cli ? '1' : '0';
   $('#ar-enabled').checked = s.config.auto_reply.enabled; $('#ar-ack').value = s.config.auto_reply.ack;
@@ -615,7 +621,7 @@ function collectConfig() {
   return {
     timezone:$('#timezone').value, owner_name:$('#owner_name').value, console_port:$('#console_port').value, use_wecom_cli:$('#use_wecom_cli').value === '1',
     auto_reply:{enabled:$('#ar-enabled').checked,ack:$('#ar-ack').value},
-    agent:{enabled:$('#ag-enabled').checked,trigger:$('#ag-trigger').value,dirs:[...agDirs],default_dir:$('#ag-default_dir').value,sandbox:$('#ag-sandbox').value,main:$('#ag-main').value,auto_propose:$('#ag-auto_propose').checked,group_reply:$('#ag-group_reply').checked,cards:$('#ag-cards').checked,group_command:$('#ag-group_command').checked,group_task:$('#ag-group_task').checked,node_alert:$('#ag-node_alert').checked,confirm_send:$('#ag-confirm_send').checked,commander_readonly:$('#ag-commander_readonly').checked,progress:$('#ag-progress').checked,stream:$('#ag-stream').checked,allowed_users:[...agAllowed],admin_users:[...agAdmin],private_direct:$('#ag-private_direct').checked,max_concurrent:$('#ag-max_concurrent').value,timeout_minutes:$('#ag-timeout_minutes').value,command:$('#ag-command').value}
+    agent:{enabled:$('#ag-enabled').checked,trigger:$('#ag-trigger').value,dirs:[...agDirs],default_dir:$('#ag-default_dir').value,sandbox:$('#ag-sandbox').value,main:$('#ag-main').value,auto_propose:$('#ag-auto_propose').checked,group_reply:$('#ag-group_reply').checked,cards:$('#ag-cards').checked,group_command:$('#ag-group_command').checked,group_task:$('#ag-group_task').checked,node_alert:$('#ag-node_alert').checked,session:$('#ag-session').checked,merge_seconds:$('#ag-merge_seconds').value,confirm_send:$('#ag-confirm_send').checked,commander_readonly:$('#ag-commander_readonly').checked,progress:$('#ag-progress').checked,stream:$('#ag-stream').checked,allowed_users:[...agAllowed],admin_users:[...agAdmin],private_direct:$('#ag-private_direct').checked,max_concurrent:$('#ag-max_concurrent').value,timeout_minutes:$('#ag-timeout_minutes').value,command:$('#ag-command').value}
   };
 }
 $('#save').onclick = async () => {
@@ -641,6 +647,18 @@ $('#discard').onclick = () => {
   dirty = false; renderState(S,true); toast('已恢复到已保存的配置');
 };
 
+function renderSession() {
+  const el = $('#session-info'), btn = $('#session-reset');
+  if (!el) return;
+  const me = (S.sessions || []).find(x => x.key === 'owner');
+  el.textContent = me && me.turns ? `当前对话已经说了 ${me.turns} 句${me.started_at ? '，开始于 ' + me.started_at.slice(5, 16).replace('T', ' ') : ''}。` : '现在还没有进行中的对话。';
+  btn.hidden = !(me && me.turns);
+  btn.onclick = async () => {
+    if (!confirm('重开对话？之前聊的内容主智能体不再记得（任务记录、记忆库都还在）。')) return;
+    try { renderState((await api('/api/session', {key: 'owner', action: 'reset'})).state); renderSession(); toast('已重开对话'); }
+    catch (e) { toast(e.message, 5000); }
+  };
+}
 function renderPeople(force = false) {
   if (!S) return;
   const users = S.contacts.filter(c => c.kind === 'user');
@@ -655,6 +673,7 @@ function renderPeople(force = false) {
     const own = c.kind === 'user' && S.owner?.id === c.id;
     return `<tr><td><div class="row">${avatar(c.name,c.kind === 'group')}<div class="person-name"><b${!c.named ? ' style="color:var(--warn)"' : ''}>${esc(c.name)}</b><div class="person-id">${esc(c.id)}</div></div></div></td><td><span class="badge${c.kind === 'group' ? ' ok' : ''}">${c.kind === 'group' ? '群' : '个人'}</span></td><td class="hint">${esc(shortTime(c.last_seen))}</td><td>${c.kind === 'group' ? '<span class="hint">—</span>' : own ? '<span class="badge acc">主人</span>' : `<select class="permission-select" data-permission="${esc(c.id)}" aria-label="${esc(c.name)}的权限"><option value="ordinary"${!agAllowed.has(c.id) && !agAdmin.has(c.id) ? ' selected' : ''}>普通</option><option value="allowed"${agAllowed.has(c.id) && !agAdmin.has(c.id) ? ' selected' : ''}>指挥者</option><option value="admin"${agAdmin.has(c.id) ? ' selected' : ''}>管理员</option></select>`}</td><td>${c.kind === 'group' ? '<span class="hint">—</span>' : `<select class="permission-select" data-tz="${esc(c.id)}" aria-label="${esc(c.name)}的时区"><option value="">跟随总机（${esc(S.config.timezone)}）</option>${TZS.map(([v, t]) => `<option value="${v}"${c.timezone === v ? ' selected' : ''}>${t}</option>`).join('')}${c.timezone && !TZS.some(z => z[0] === c.timezone) ? `<option value="${esc(c.timezone)}" selected>${esc(c.timezone)}</option>` : ''}</select>`}</td><td><button class="btn ghost" data-name="${esc(c.id)}">${c.named ? '改名' : '起名'}</button></td></tr>`;
   }).join('') : `<tr><td colspan="5">${empty(query ? '没有匹配的成员或群' : '还没有收到成员消息')}</td></tr>`;
+  renderSession();
   const gs = S.grants || [];
   $('#grant-table').innerHTML = gs.length ? gs.map(g => `<tr><td>#${g.id}</td><td><b>${esc(g.name)}</b></td><td>${esc(g.scope)}</td><td class="hint">${esc(g.target)}</td><td>${g.status === 'active' ? '<span class="badge ok">生效中</span>' : '<span class="badge warn">待确认</span>'}</td><td class="hint">${g.uses ? `${g.uses} 次${g.last_task ? `（最近 #${g.last_task}）` : ''}` : '—'}</td><td>${g.status === 'pending' ? `<button class="btn" data-grant="${g.id}" data-act="confirm">生效</button> ` : ''}<button class="btn ghost" data-grant="${g.id}" data-act="revoke">${g.status === 'pending' ? '作废' : '撤销'}</button></td></tr>`).join('')
     : `<tr><td colspan="7">${empty('还没有常设授权。在企业微信里跟机器人说「以后某某要做某事，直接给他办，不用问我」即可添加')}</td></tr>`;
@@ -769,13 +788,15 @@ function taskBadge(t) {
   const type = t.status === 'running' || t.status === 'done' ? 'ok' : ['failed','timeout'].includes(t.status) ? 'bad' : t.status === 'interrupted' ? 'warn' : '';
   return `<span class="badge ${type}">${esc(LABELS[t.status] || t.status)}</span>`;
 }
+function origin(t) { return ['route','propose','direct','wecom'].includes(t.source) ? '企业微信' : t.source === 'peer' ? '节点' : '管理台'; }
+function taskName(t) { return t.title || t.prompt || ''; }
 function renderTasks() {
   const filter = $('#task-filter').value;
   const shown = tasks.filter(t => filter === 'all' || (filter === 'active') === activeStatuses.includes(t.status));
-  $('#t-list').innerHTML = shown.length ? `<table><thead><tr><th>编号</th><th>状态</th><th>内容</th><th>发起</th></tr></thead><tbody>${shown.map(t => `<tr class="${t.id === curTask ? 'sel' : ''}" data-task="${t.id}" tabindex="0" role="button" aria-label="查看任务 ${t.id}"><td>#${t.id}</td><td>${taskBadge(t)}</td><td>${esc(t.prompt.slice(0,70))}<div class="hint">${esc(t.where || basename(t.dir))} · ${esc(shortTime(t.created_at))}</div></td><td class="hint">${esc(t.requester_name || (t.source === 'wecom' ? '企业微信' : '管理台'))}</td></tr>`).join('')}</tbody></table>` : empty(filter === 'all' ? '还没有任务，可以在上方创建' : '没有符合条件的任务');
+  $('#t-list').innerHTML = shown.length ? `<table><thead><tr><th>编号</th><th>状态</th><th>内容</th><th>发起</th></tr></thead><tbody>${shown.map(t => `<tr class="${t.id === curTask ? 'sel' : ''}" data-task="${t.id}" tabindex="0" role="button" aria-label="查看任务 ${t.id}"><td>#${t.id}</td><td>${taskBadge(t)}</td><td>${esc(taskName(t).slice(0,70))}<div class="hint">${t.kind ? esc(t.kind) + ' · ' : ''}${esc(t.where || basename(t.dir))} · ${esc(shortTime(t.created_at))}</div></td><td class="hint nowrap">${esc(t.requester_name || origin(t))}</td></tr>`).join('')}</tbody></table>` : empty(filter === 'all' ? '还没有任务，可以在上方创建' : '没有符合条件的任务');
   $$('[data-task]').forEach(tr => { tr.onclick = () => showTask(+tr.dataset.task); tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showTask(+tr.dataset.task); } }; });
   const active = tasks.filter(t => activeStatuses.includes(t.status));
-  $('#active-tasks').innerHTML = active.length ? active.map(t => `<button class="recent-row" data-active-task="${t.id}">${taskBadge(t)}<div><b>#${t.id}</b> ${esc(t.prompt.slice(0,100))}<div class="hint">${esc(t.where || basename(t.dir))} · ${esc(t.requester_name || (t.source === 'wecom' ? '企业微信' : '管理台'))}</div></div><span class="hint">查看 →</span></button>`).join('') : empty('暂无进行中的任务');
+  $('#active-tasks').innerHTML = active.length ? active.map(t => `<button class="recent-row" data-active-task="${t.id}">${taskBadge(t)}<div><b>#${t.id}</b> ${esc(taskName(t).slice(0,100))}<div class="hint">${t.kind ? esc(t.kind) + ' · ' : ''}${esc(t.where || basename(t.dir))} · ${esc(t.requester_name || origin(t))}</div></div><span class="hint">查看 →</span></button>`).join('') : empty('暂无进行中的任务', '在企业微信里给机器人发消息，或在「任务」页直接开始一个任务');
   $$('[data-active-task]').forEach(b => b.onclick = () => { showPage('tasks'); showTask(+b.dataset.activeTask); });
 }
 async function loadTasks() {
@@ -791,13 +812,18 @@ async function loadTasks() {
 async function showTask(id, quiet = false) {
   const changed = curTask !== id; curTask = id;
   if (changed) $('#td-more').value = '';
+  let fresh = changed;
   try {
     const t = await api('/api/task?id=' + id);
     if (curTask !== id) return;
     $('#task-empty').hidden = true; $('#task-content').hidden = false;
     $('#td-title').textContent = `任务 #${t.id} · ${LABELS[t.status] || t.status}`;
-    $('#td-meta').textContent = `${t.dir} · ${t.source === 'wecom' ? '企业微信' : '管理台'}发起 · 创建 ${fmt(t.created_at)} · 开始 ${fmt(t.started_at)} · 结束 ${fmt(t.finished_at)}` + (t.exit_code != null ? ` · 退出码 ${t.exit_code}` : '') + (t.parent_id ? ` · 延续自 #${t.parent_id}` : '');
+    $('#td-meta').textContent = `${t.dir} · ${t.kind ? t.kind + ' · ' : ''}${origin(t)}发起 · 创建 ${fmt(t.created_at)} · 开始 ${fmt(t.started_at)} · 结束 ${fmt(t.finished_at)}` + (t.exit_code != null ? ` · 退出码 ${t.exit_code}` : '') + (t.parent_id ? ` · 延续自 #${t.parent_id}` : '');
     $('#td-prompt').textContent = t.prompt;
+    const said = t.kind && t.title && t.title !== t.prompt;          // 主智能体的任务单：先看原话，几千字的完整要求折起来
+    $('#td-said-box').hidden = !said; if (said) $('#td-said').textContent = t.title;
+    $('#td-full-sum').textContent = said ? `完整任务单（${t.prompt.length} 字）` : '要求';
+    if (fresh || $('#td-full').dataset.id != t.id) { $('#td-full').open = !said; $('#td-full').dataset.id = t.id; }
     $('#td-result').textContent = t.result || (t.status === 'running' ? '运行中，完成后显示结果' : '暂无结果');
     const filesMarkup = (t.files || []).map(f => {
       const state = f.sent ? `已作为${({image:'图片',voice:'语音',video:'视频'})[f.sent] || '文件'}发出` : `没发出：${f.error || '原因未知'}`;

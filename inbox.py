@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 import websockets
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-import agent, grants, message_input, nodes, outputs, router, settings, sysenv
+import agent, grants, message_input, nodes, outputs, router, sessions, settings, sysenv
 
 WS_URL = "wss://openws.work.weixin.qq.com"
 HOME = Path(__file__).resolve().parent
@@ -389,7 +389,7 @@ def user_tz(c: sqlite3.Connection, uid: str | None) -> str:
     return (cfg(c, f"tz:{uid}") if uid else None) or CONFIG.get("timezone", "Asia/Shanghai")
 
 
-def time_note(source: str, requester: str | None) -> str:
+def time_note(source: str, requester: str | None, brief: bool = False) -> str:
     """加在任务单最前面的一段。requester 为空表示主人；给主人出方案（propose）时读结果的人是主人，也按主人的时区。"""
     with closing(db()) as c:
         asker = requester if requester and source != "propose" else owner(c)
@@ -398,6 +398,8 @@ def time_note(source: str, requester: str | None) -> str:
         at = datetime.now(ZoneInfo(name))
     except Exception:
         name, at = "Asia/Shanghai", datetime.now(ZoneInfo("Asia/Shanghai"))
+    if brief:                                   # 接着旧会话说：规则它记得，只报现在几点
+        return f"（现在 {at:%Y-%m-%d %H:%M} 星期{WEEKDAYS[at.weekday()]}）\n"
     return (f"【时间】现在是 {at:%Y-%m-%d %H:%M}，星期{WEEKDAYS[at.weekday()]}（{name} 时区）。提问的人用的就是这个时区："
             f"你说到日期和时间（今天、昨天、几点、截止日期）一律按这个时区，不要直接用这台电脑的系统时间，它的时区可能不一样；"
             f"查到的是别的时区的时间，换算成这个时区再说。\n\n" + address_note(source, requester))
@@ -525,6 +527,8 @@ async def handle_owner(c: sqlite3.Connection, body: dict, tell, send_to, req_id:
     if _agents and not body.get("quote") and await _agents.handle(t, tell, req_id, requester=requester, inputs=inputs):
         return
     if await grants.handle(sys.modules[__name__], t, tell, requester):     # 确认授权 #N / 撤销授权 #N / 授权列表
+        return
+    if not body.get("quote") and not chat and await sessions.handle(sys.modules[__name__], t, tell, requester):     # 新对话 / 另开 #N / 补充 #N
         return
     q = body.get("quote") or {}
     quote = message_input.describe(q, include_quote=False) if q else None
@@ -698,10 +702,10 @@ def remember(c: sqlite3.Connection, role: str, text: str) -> None:
     c.commit()
 
 
-def recent_dialog(c: sqlite3.Connection, n: int = 12, hours: float = 3) -> list[tuple[str, str]]:
-    """最近几小时里主人和机器人的对话，从旧到新。"""
+def recent_dialog(c: sqlite3.Connection, n: int = 12, hours: float = 3, since: float | None = None) -> list[tuple[str, str]]:
+    """最近几小时里主人和机器人的对话，从旧到新。since 不为空：只要这个时间之后的。"""
     rows = c.execute("SELECT role,text FROM dialog WHERE at>? ORDER BY rowid DESC LIMIT ?",
-                     (now().timestamp() - hours * 3600, n)).fetchall()
+                     (now().timestamp() - hours * 3600 if since is None else since, n)).fetchall()
     return list(reversed(rows))
 
 
@@ -1015,6 +1019,34 @@ def start_thinking(tid: int, req_id: str | None, uid: str | None = None, chat: s
     return True
 
 
+_hold_seq = 0
+
+
+def hold_thinking(req_id: str | None, uid: str | None = None, chat: str | None = None) -> int | None:
+    """消息刚到、任务还没建（在等他有没有下一句）：先在这条消息下面显示「处理中」，不让他干等。
+    返回一个临时编号，任务建好后用 adopt_thinking 接过去；显示不了返回 None。"""
+    global _hold_seq
+    _hold_seq -= 1
+    key = _hold_seq
+    if not start_thinking(key, req_id, uid, chat=chat, stages=STAGES_JUDGE):
+        return None
+    _thinking[key]["hold"] = True
+    _forget_thinking(key)                       # 临时的不用记进数据库
+    return key
+
+
+def adopt_thinking(key: int | None, tid: int, bye: str, show: str | None = None) -> bool:
+    """hold_thinking 开始的那条提示，改为跟着任务 tid 走。"""
+    st = _thinking.pop(key, None) if key is not None else None
+    if not st:
+        return False
+    st.pop("hold", None)
+    st.update(tid=tid, bye=bye, show=show)
+    _thinking[tid] = st
+    _save_thinking(st)
+    return True
+
+
 def move_thinking(old: int, new: int, head: str, stages: tuple = STAGES_TASK, bye: str = LATER) -> bool:
     """同一条提示改为跟着另一个任务走（主智能体判断完、派出了任务）：head 换成新的，继续显示那个任务的进度。"""
     st = _thinking.pop(old, None)
@@ -1055,7 +1087,7 @@ async def _think_loop(st: dict) -> None:
     idle, shown, sent_at, fails = 0.0, None, 0.0, 0
     while _thinking.get(st["tid"]) is st:
         tid = st["tid"]
-        status = ((_agents.get(tid) if _agents else None) or {}).get("status")
+        status = "queued" if st.get("hold") else ((_agents.get(tid) if _agents else None) or {}).get("status")
         elapsed = time.monotonic() - st["started"]
         if elapsed > agent.STREAM_WINDOW or idle >= THINK_GRACE:
             break                               # 企业微信规定 10 分钟内必须结束；或任务早就结束了却没有正式内容来收尾（任务中断）

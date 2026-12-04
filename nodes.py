@@ -348,7 +348,11 @@ def poll(app, body: dict) -> dict:
         if not body.get("probe"):
             t = c.execute("SELECT id,prompt,dir,source,message_input,requester FROM tasks "
                           "WHERE node=? AND status='queued' AND "
-                          "(? OR COALESCE(json_array_length(message_input, '$.files'), 0)=0) ORDER BY id LIMIT 1",
+                          "(? OR COALESCE(json_array_length(message_input, '$.files'), 0)=0) AND "
+                          # 持续会话一次只处理一句：同一个会话里前一句还在跑，后面的先不发
+                          "(json_extract(message_input, '$.session.key') IS NULL OR NOT EXISTS(SELECT 1 FROM tasks r WHERE r.status='running' "
+                          "AND json_extract(r.message_input, '$.session.key')=json_extract(tasks.message_input, '$.session.key'))) "
+                          "ORDER BY id LIMIT 1",
                           (nid, body.get("attachment_version") == 1)).fetchone()
         if t:
             c.execute("UPDATE tasks SET status='running', started_at=? WHERE id=?", (app.now().isoformat(), t[0]))
@@ -367,11 +371,19 @@ def poll(app, body: dict) -> dict:
     readonly = source == "peer" or (source not in ("route", "propose", "direct") and bool(app._agents) and app._agents.readonly(requester, inputs))
     cred = bool(requester) and not (app._agents and app._agents.is_admin(requester))
     notes = notes_prompt(app) if source not in ("route", "propose", "direct") else ""      # 判断类任务的目录已经在它的上下文里
+    session = None
+    if isinstance(inputs.get("session"), dict) and cfg.get("stream", True):       # 持续会话：带上现在的会话编号，节点接着它说
+        import sessions
+        s = inputs["session"]
+        session = {"thread": sessions.thread_for(app, s.get("key"), s.get("gen"))}
+        if s.get("prompt"):                     # 接得上旧会话时用的那份（不重复前文）
+            session["prompt"] = app.time_note(source, requester, brief=True) + agent.for_agent(s["prompt"], source, s.get("context", inputs.get("context", "")), readonly=readonly, cred=readonly or cred)
     return {"client": client_version(), "max_concurrent": limit,
             "task": {"id": tid, "prompt": app.time_note(source, requester) + notes + agent.for_agent(prompt, source, inputs.get("context", ""), readonly=readonly, cred=readonly or cred),
                      "peer": source == "peer", "sandbox": "read-only" if readonly else None,
                      # 主智能体的判断：让节点边生成边回传，回答才能逐字显示（节点上的智能体不支持时照常一次性执行）
                      "stream": source in ("route", "direct") and bool(cfg.get("stream", True)),
+                     **({"session": session} if session else {}),
                      "dir": directory, "timeout_minutes": cfg.get("timeout_minutes", 60),
                      "attachments": [Path(path).name for path in inputs.get("files", [])]}}
 
@@ -465,6 +477,15 @@ def finish(app, body: dict) -> dict:
         c.execute("UPDATE tasks SET status=?, exit_code=?, result=?, log=?, finished_at=?, outputs=? WHERE id=?",
                   (status, body.get("exit_code"), str(body.get("result") or "")[-200_000:],
                    str(body.get("log") or "")[-200_000:], app.now().isoformat(), _outputs(app, tid, body.get("files")), tid))
+        reported = body.get("session") if isinstance(body.get("session"), dict) else None
+        meta = json.loads(c.execute("SELECT message_input FROM tasks WHERE id=?", (tid,)).fetchone()[0] or "{}") if reported else {}
+        mine = meta.get("session") if isinstance(meta.get("session"), dict) else None
+        if mine and reported.get("thread") and reported.get("reset"):      # 之前的会话没接上：记在任务上，汇报时告诉主人
+            c.execute("UPDATE tasks SET message_input=? WHERE id=?",
+                      (json.dumps({**meta, "session": {**mine, "reset": True}}, ensure_ascii=False), tid))
+    if mine and reported.get("thread"):         # 持续会话：记下会话编号，下一句接着它说
+        import sessions
+        sessions.saved(app, mine.get("key"), mine.get("gen"), reported["thread"], tid)
     if app._agents:
         t = app._agents.get(tid)
         if t["source"] == "peer":          # 节点之间的提问：直接把答复记进通讯记录，不走通知主人那条路

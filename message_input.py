@@ -89,7 +89,7 @@ def inputs(app, body, files=()):
     current = body.get("msgid")
     expected_files = sum(1 for _ in media_items(body))
     arrived_files = len(files)
-    notes = []
+    notes, recent = [], ""
     with closing(app.db()) as c:
         if chat:
             scope, key = "chattype='group' AND chatid=?", chat
@@ -109,16 +109,17 @@ def inputs(app, body, files=()):
                 "AND msgid!=? AND received_at>=? ORDER BY rowid DESC LIMIT 10",
                 (key, current, (app.now() - timedelta(minutes=30)).isoformat())).fetchall()
             if rows:
-                notes.append("当前会话的近期消息：\n" + "\n".join(
+                recent = "当前会话的近期消息：\n" + "\n".join(
                     f"- {at[11:19]} {app.name_of(c, sender)}：{(text or '')[:600]}"
-                    for at, sender, text, _ in reversed(rows)))
+                    for at, sender, text, _ in reversed(rows))
+                notes.append(recent)            # 单独再交一份：续接持续会话时它记得前文，这一段不用带
                 # File-only messages often immediately precede the instruction that refers to them.
                 if not files and not expected_files and not quote_id and rows[0][3]:
                     files = rows[0][3].split(";")
     files = archived_files(app, filter(None, files))
     if arrived_files < expected_files:
         notes.append(f"本条消息有 {expected_files - arrived_files} 个附件下载失败。不要声称已读取缺失附件。")
-    return {"context": "\n\n".join(notes), "files": files}
+    return {"context": "\n\n".join(notes), "files": files, **({"recent": recent} if recent else {})}
 
 
 def append_context(prompt, context):

@@ -5,7 +5,7 @@
 - 校验 Host 头，防 DNS 重绑定；写操作要求自定义请求头 + JSON，防跨站请求伪造
 - 密钥只写不读：接口永远不返回明文，只返回"已设置 / 来源 / 尾号"
 """
-import asyncio, json, os, shutil, threading, time, urllib.parse
+import asyncio, json, os, re, shutil, threading, time, urllib.parse
 from datetime import datetime, timedelta
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 import agent as agent_mod
 import grants
+import sessions
 import settings
 import console_features as features
 import nodes
@@ -24,6 +25,30 @@ COOKIE = "wecom_inbox_token"
 LOCAL_TRUST = True          # 在运行服务的这台电脑上用 127.0.0.1 / localhost 打开：不用登录（测试里会关掉）
 LOGIN_DAYS = 30             # 远程浏览器登录一次记住多少天
 LOGIN_TRIES, LOGIN_LOCK = 5, 300      # 连续输错 5 次，锁 5 分钟
+TASK_KIND = {"route": "主智能体判断", "propose": "出方案", "direct": "代回复同事", "peer": "节点提问"}
+_SAID = re.compile(r"## (?:(\S+?)刚发来的消息|他新发来的这一句)\n")
+
+
+def task_title(t: dict) -> tuple[str, str]:
+    """管理台列表里显示的标题和类型。主智能体的任务单开头是几千字的规则，显示原话更看得懂。"""
+    src, prompt = t.get("source"), t.get("prompt") or ""
+    try:
+        mi = json.loads(t.get("message_input") or "{}")
+    except ValueError:
+        mi = {}
+    if src == "peer" and "\n问题：\n" in prompt:
+        return prompt.rsplit("\n问题：\n", 1)[1].strip(), TASK_KIND[src]
+    if src not in ("route", "propose", "direct"):
+        return mi.get("raw") or prompt, TASK_KIND.get(src, "")      # raw：连发合并时他的原话（任务单里还带着说明）
+    if isinstance(mi.get("judge"), dict):
+        return f"判断「{mi['judge'].get('text') or ''}」是补充、叫停还是新的事", "连发判断"
+    said, who = mi.get("raw") or mi.get("said"), None
+    if not said:
+        hits = list(_SAID.finditer(prompt))
+        if hits:
+            who, said = hits[-1].group(1), prompt[hits[-1].end():].strip()
+    title = said or prompt
+    return (f"{who}：{title}" if who and src != "route" else title), TASK_KIND[src]
 
 
 def _num(v, name, lo, hi):
@@ -84,7 +109,7 @@ def validate(raw: dict) -> dict:
     cfg["agent"] = {"enabled": enabled, "trigger": trigger, "command": acmd or agent_mod.DEFAULT_COMMAND,
                     "dirs": dirs, "default_dir": default_dir, "sandbox": sandbox, "allowed_users": allowed, "admin_users": admins, "private_direct": bool(g.get("private_direct", False)),
                     "main": str(g.get("main") or "")[:40], "auto_propose": bool(g.get("auto_propose", True)), "group_reply": bool(g.get("group_reply", True)),
-                    "cards": bool(g.get("cards", True)), "group_command": bool(g.get("group_command", True)), "group_task": bool(g.get("group_task", True)), "node_alert": bool(g.get("node_alert", True)), "commander_readonly": bool(g.get("commander_readonly", False)), "confirm_send": bool(g.get("confirm_send", False)), "progress": bool(g.get("progress", True)), "stream": bool(g.get("stream", True)),
+                    "cards": bool(g.get("cards", True)), "group_command": bool(g.get("group_command", True)), "group_task": bool(g.get("group_task", True)), "node_alert": bool(g.get("node_alert", True)), "session": bool(g.get("session", True)), "merge_seconds": _num(g.get("merge_seconds", 3), "连发合并等待（秒）", 0, 30), "commander_readonly": bool(g.get("commander_readonly", False)), "confirm_send": bool(g.get("confirm_send", False)), "progress": bool(g.get("progress", True)), "stream": bool(g.get("stream", True)),
                     "max_concurrent": int(_num(g.get("max_concurrent", 5), "同时运行数", 1, 5)),
                     "timeout_minutes": _num(g.get("timeout_minutes", 60), "任务超时（分钟）", 1, 720)}
     ar = raw.get("auto_reply") or {}
@@ -254,10 +279,14 @@ def make_handler(app, token: str, port: int):
                 for t in tasks:
                     t["requester_name"] = app.display_name(t["requester"]) if t.get("requester") else ""
                     t["where"] = app._agents.where(t)
+                    t["title"], t["kind"] = task_title(t)
+                    t.pop("message_input", None)
                 return self._json({"tasks": tasks,
                                    "labels": agent_mod.STATUS_LABEL})
             if u.path == "/api/task":
                 t = app._agents.get(int(q.get("id", ["0"])[0])) if app._agents else None
+                if t:
+                    t["title"], t["kind"] = task_title(t)
                 if t:        # 结果里带的附件：给页面一个能打开的地址（文件都在 media/ 下）
                     base = app.MEDIA.resolve()
                     t["files"] = [{"name": f["name"], "error": f.get("error"), "sent": f.get("sent"),
@@ -390,6 +419,11 @@ def make_handler(app, token: str, port: int):
                         raise ValueError("不认识的操作")
                     (grants.confirm if act == "confirm" else grants.revoke)(app, gid)
                     return self._json({"ok": True, "state": state(app)})
+                if path == "/api/session":              # 持续会话：重开（之前的上下文不再带入）
+                    if body.get("action") != "reset":
+                        raise ValueError("不认识的操作")
+                    sessions.reset(app, str(body.get("key") or sessions.OWNER))
+                    return self._json({"ok": True, "state": state(app)})
                 if path == "/api/name":
                     return self._json(set_name(app, body.get("id"), body.get("name")))
                 if path in ("/api/task/new", "/api/task/stop", "/api/task/continue"):
@@ -423,6 +457,7 @@ def state(app) -> dict:
                              "last_seen": last_seen, "timezone": (app.cfg(c, f"tz:{u}") or "") if kind == "user" else ""})
     out = {
         "grants": grants.all_grants(app),
+        "sessions": [{"key": s["key"], "active": bool(s["thread"]), "turns": s["turns"], "started_at": s["started_at"]} for s in sessions.all_sessions(app)],
         "status": {"online": alive, "heartbeat_at": hb, "last_error": st.get("last_error"),
                    "last_msg_at": st.get("last_msg_at"),
                    "today": len(app.rows_for(c, app.now().strftime("%Y-%m-%d"))),

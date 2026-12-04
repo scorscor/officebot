@@ -282,8 +282,11 @@ class Agents:
         context = "\n\n".join(x for x in (prior.get("context"), current.get("context")) if x)[-24_000:]
         chat = current.get("chat")                        # 这句话是在哪个群里说的：结果发回那个群（续作不继承，看这一次在哪说）
         grant = current.get("grant") or prior.get("grant")    # 按常设授权派的任务：续作也还算在这条授权里
-        payload = json.dumps({"files": refs, "context": context, **({"chat": chat} if chat else {}), **({"grant": grant} if grant else {})},
-                             ensure_ascii=False) if refs or context or chat or grant else None
+        session = current.get("session")                  # 持续会话里的一句（见 sessions.py）
+        recent = current.get("recent")                    # context 里「近期消息」那一段的原文（续接会话时去掉它）
+        payload = json.dumps({"files": refs, "context": context, **({"chat": chat} if chat else {}), **({"grant": grant} if grant else {}),
+                              **({"session": session} if session else {}), **({"recent": recent} if recent else {})},
+                             ensure_ascii=False) if refs or context or chat or grant or session else None
         if target:                                        # 调用方已经定好在哪跑（主智能体判断用）
             node, d = target
         elif parent and parent.get("node"):               # 续作：留在原来的节点和目录
@@ -326,7 +329,7 @@ class Agents:
         ensure_schema(c)
         c.row_factory = sqlite3.Row
         rows = [dict(r) for r in c.execute(
-            "SELECT id,created_at,started_at,finished_at,status,dir,prompt,source,parent_id,exit_code,requester,node,"
+            "SELECT id,created_at,started_at,finished_at,status,dir,prompt,source,parent_id,exit_code,requester,node,message_input,"
             "substr(result,1,300) AS result FROM tasks WHERE (? IS NULL OR requester=?) AND (? OR source NOT IN ('route','propose','direct','peer')) ORDER BY id DESC LIMIT ?",
             (requester, requester, include_route, n))]
         c.close()
