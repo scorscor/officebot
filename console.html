@@ -137,6 +137,12 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:24px;max-width:44
 .set-ctl{display:flex;align-items:center;gap:8px;justify-content:flex-end;min-width:0;flex-wrap:wrap}
 .set-ctl>input,.set-ctl>select{flex:1;min-width:0}.set-ctl.sm>input{flex:none;width:110px}
 .set-row.stack .set-ctl{justify-content:flex-start}
+.set-row.cred{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px 20px}
+.cred-top{display:flex;align-items:center;gap:10px}
+.cred input{height:40px;padding:0 12px;border-radius:10px;background:#fafbfc;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;transition:border-color .15s,box-shadow .15s,background .15s}
+.cred input::placeholder{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--faint)}
+.cred input:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-bg)}
+.cred input:disabled{background:var(--bubble);cursor:not-allowed}
 input.sw{appearance:none;-webkit-appearance:none;flex:none!important;width:40px;height:24px;padding:0;border:0;border-radius:99px;background:#cdd2da;position:relative;cursor:pointer;transition:background .15s}
 input.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
 input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:translateX(16px)}
@@ -258,8 +264,8 @@ input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:tran
   </div>
   <div class="spage" id="s-bot">
   <div class="card set-group"><div class="set-head"><h2>机器人凭证</h2><p>企业微信管理后台 → 智能机器人 → API 模式选「长连接」后获得。密钥只写不读，留空表示不修改。</p></div>
-    <div class="set-row"><div><label class="t" for="sec-bot_id">BotID</label></div><div class="set-ctl"><input id="sec-bot_id" autocomplete="off" placeholder="留空表示不修改"><span class="tag" id="tag-bot_id"></span></div></div>
-    <div class="set-row"><div><label class="t" for="sec-secret">Secret</label></div><div class="set-ctl"><input id="sec-secret" type="password" autocomplete="new-password" placeholder="留空表示不修改"><span class="tag" id="tag-secret"></span></div></div>
+    <div class="set-row cred"><div class="cred-top"><label class="t" for="sec-bot_id">BotID</label><span class="tag" id="tag-bot_id"></span></div><input id="sec-bot_id" autocomplete="off" spellcheck="false" placeholder="留空表示不修改"></div>
+    <div class="set-row cred"><div class="cred-top"><label class="t" for="sec-secret">Secret</label><span class="tag" id="tag-secret"></span></div><input id="sec-secret" type="password" autocomplete="new-password" placeholder="留空表示不修改"></div>
   </div>
   </div>
   <div class="spage" id="s-agent" hidden>
@@ -585,7 +591,7 @@ function renderState(s, resetForm = false) {
     $('#tag-' + k).className = 'tag ' + (info.set ? 'ok' : 'bad');
     $('#tag-' + k).textContent = info.set ? `已设置 ${info.hint} · ${info.source_label}` : '未设置';
     $('#sec-' + k).disabled = info.env_locked;
-    $('#sec-' + k).placeholder = info.env_locked ? '由环境变量提供' : '留空表示不修改';
+    $('#sec-' + k).placeholder = info.env_locked ? '由环境变量提供，这里改不了' : info.set ? '已保存。要更换时粘贴新的，留空表示不修改' : '粘贴到这里';
   }
   if (first || resetForm || !dirty) fillSettings(s);
   renderPeople(); updateSavebar();
