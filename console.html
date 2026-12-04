@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>OfficeBot 管理台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%20width%3D%22128%22%20height%3D%22128%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b5bdb%22/%3E%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237048e8%22/%3E%20%3C/linearGradient%3E%20%3C/defs%3E%20%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2230%22%20fill%3D%22url%28%23bg%29%22/%3E%20%3Cpath%20d%3D%22M64%2037V25%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%20%3Ccircle%20cx%3D%2264%22%20cy%3D%2221%22%20r%3D%226.5%22%20fill%3D%22%23ffd43b%22/%3E%20%3Cpath%20d%3D%22M46%2037h36a18%2018%200%200%201%2018%2018v14a18%2018%200%200%201-18%2018H62l-16%2012V87a18%2018%200%200%201-18-18V55a18%2018%200%200%201%2018-18z%22%20fill%3D%22%23fff%22/%3E%20%3Ccircle%20cx%3D%2252%22%20cy%3D%2260%22%20r%3D%226%22%20fill%3D%22%233b5bdb%22/%3E%20%3Ccircle%20cx%3D%2276%22%20cy%3D%2260%22%20r%3D%226%22%20fill%3D%22%233b5bdb%22/%3E%20%3Cpath%20d%3D%22M55%2072q9%206.5%2018%200%22%20stroke%3D%22%233b5bdb%22%20stroke-width%3D%224.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%20%3C/svg%3E">
 <style>
 :root{--bg:#f4f5f7;--side:#fbfbfc;--card:#fff;--fg:#1c2026;--muted:#6c7480;--faint:#9aa1ad;--line:#e6e8ec;--accent:#3b5bdb;--accent-bg:#edf1ff;--ok:#1a9c5b;--ok-bg:#e6f6ee;--warn:#b7791f;--warn-bg:#fdf4e3;--bad:#d64545;--bad-bg:#fdecec;--bubble:#f1f3f6;--mine:#e3ebff}
 *{box-sizing:border-box}
@@ -13,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,
 /* 侧栏 */
 aside{background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
-.logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.logo{width:30px;height:30px;flex:none}.logo svg{display:block}
 .brand b{font-size:15px}.brand small{display:block;color:var(--faint);font-size:11px}
 .nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);cursor:pointer;border:0;background:none;font:inherit;text-align:left;width:100%}
 .nav:hover{background:var(--bubble)}.nav.on{background:var(--accent-bg);color:var(--accent);font-weight:600}
@@ -147,7 +148,7 @@ input.sw:checked{background:var(--accent)}input.sw:checked::after{transform:tran
 </style></head><body>
 <div class="app">
 <aside aria-label="主导航">
-  <div class="brand"><div class="logo">O</div><div><b>OfficeBot</b><small>办公机器人 · 管理台</small></div></div>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 128 128" width="30" height="30" aria-hidden="true"><defs> <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1"> <stop offset="0" stop-color="#3b5bdb"/> <stop offset="1" stop-color="#7048e8"/> </linearGradient> </defs> <rect width="128" height="128" rx="30" fill="url(#logo-bg)"/> <path d="M64 37V25" stroke="#fff" stroke-width="5" stroke-linecap="round"/> <circle cx="64" cy="21" r="6.5" fill="#ffd43b"/> <path d="M46 37h36a18 18 0 0 1 18 18v14a18 18 0 0 1-18 18H62l-16 12V87a18 18 0 0 1-18-18V55a18 18 0 0 1 18-18z" fill="#fff"/> <circle cx="52" cy="60" r="6" fill="#3b5bdb"/> <circle cx="76" cy="60" r="6" fill="#3b5bdb"/> <path d="M55 72q9 6.5 18 0" stroke="#3b5bdb" stroke-width="4.5" fill="none" stroke-linecap="round"/></svg></div><div><b>OfficeBot</b><small>办公机器人 · 管理台</small></div></div>
   <button class="nav on" data-p="home"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg></span>总览</button>
   <div class="sep">消息</div>
   <button class="nav" data-p="inbox"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/></svg></span>收件箱<span class="badge" id="nav-messages">—</span></button>
