@@ -1,8 +1,64 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" width="112" alt="OfficeBot">
+
 # OfficeBot
 
-基于企业微信的办公机器人：一句话把事交给各台电脑上的智能体（Codex、Claude Code 等）去办。
+**在企业微信里说一句话，让各台电脑上的 AI 智能体替你把事办了**
 
-基于企业微信官方「智能机器人长连接」，不需要公网 IP / 域名，一台常开的电脑或服务器即可运行。
+Codex · Claude Code · 任意命令行智能体　｜　不需要公网 IP　｜　一键安装
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-3b5bdb)](LICENSE) [![Python](https://img.shields.io/badge/python-3.12%2B-3b5bdb?logo=python&logoColor=white)](pyproject.toml) [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-7048e8)](#快速开始) [![企业微信](https://img.shields.io/badge/企业微信-智能机器人长连接-07c160)](https://developer.work.weixin.qq.com/) [![GitHub stars](https://img.shields.io/github/stars/scorscor/officebot?style=flat&color=f59f00)](https://github.com/scorscor/officebot/stargazers)
+
+[快速开始](#快速开始) · [亮点](#亮点) · [工作原理](#工作原理) · [截图](#截图) · [详细用法](#日常使用)
+
+<img src="docs/images/console-home.png" width="880" alt="OfficeBot 管理台总览">
+
+</div>
+
+## 亮点
+
+| 特性 | 说明 |
+|---|---|
+| 💬 **大白话指挥** | 不用记指令。「把本周进展整理成周报发给赵六」，主智能体判断该谁做、在哪台电脑做，做完把结果发回企业微信 |
+| 🖥️ **多台电脑一起干活** | 办公室 Mac、家里 Windows、服务器都能接成节点，把接入地址发给那台电脑上的智能体，它自己读说明接入 |
+| 🧠 **记得上下文** | 每个人一个持续会话，接着上一句说；连发几句自动合并，上一句还在做时会判断你是在补充、叫停还是说新的事 |
+| 👀 **处理进度实时可见** | 等待时显示「处理中」和智能体正在做的步骤，不用干等 |
+| 📥 **消息存档与回复方案** | 同事私聊、群里 @ 机器人的消息实时存档；主智能体先给你写好建议回复，你回「发」才发出 |
+| 🔐 **安全可控** | 常设授权「某人的某类事以后直接办」、同事只读、账号密码不外露；密钥只写不读，管理台远程登录要动态码 |
+
+## 工作原理
+
+```mermaid
+flowchart LR
+    U["👤 你 / 同事<br/>企业微信"] -- 私聊 · 群里 @ --> B["🤖 智能机器人<br/>长连接"]
+    B <--> H["OfficeBot 总机<br/>存档 · 主智能体判断 · 任务调度 · 管理台"]
+    H <--> N1["💻 节点：办公室 Mac<br/>Codex"]
+    H <--> N2["🖥️ 节点：家里 Windows<br/>Codex"]
+    H <--> N3["🗄️ 节点：服务器<br/>Claude Code"]
+    B -- 进度 · 结果 · 选择卡片 --> U
+```
+
+- 总机跑在一台常开的电脑上，用企业微信官方「智能机器人长连接」收发消息，不用公网 IP 和域名。
+- 节点只是一个 Python 标准库写的小程序，主动向总机领任务，在本机允许的目录里调用智能体的命令行。
+- 节点之间可以互相提问、留言，共用一份公共记忆库和技能。
+
+## 截图
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/console-tasks.png" alt="任务"><p align="center">任务：显示原话、实时日志和结果</p></td>
+    <td width="50%"><img src="docs/images/console-nodes.png" alt="节点"><p align="center">节点：各台电脑是否在线、在干什么</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/console-memory.png" alt="记忆库"><p align="center">公共记忆库：所有智能体共用的记忆和技能</p></td>
+    <td width="50%"><img src="docs/images/console-inbox.png" alt="收件箱"><p align="center">收件箱：成员和群的消息存档，可直接回复</p></td>
+  </tr>
+</table>
+
+<sub>截图里的人名、项目和消息都是演示数据。</sub>
+
+## 功能一览
 
 - **存档**：同事私聊机器人、群里 @ 机器人的消息实时存下来（文字、语音转文字、引用、图文、图片、文件、视频），附件当场下载解密
 - **转发提醒**：别人发来的消息，机器人马上私聊转给主人
