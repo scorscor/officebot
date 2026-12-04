@@ -121,6 +121,10 @@ def _since_prompt(app, text: str, quoted: str, since: float, last_task: int | No
             for at, uid, chattype, chatid, _, content in reversed(msgs):
                 place = "私聊" if chattype == "single" else f"群「{app.name_of(c, chatid)}」"
                 lines.append(f"- {at[5:16].replace('T', ' ')} {app.name_of(c, uid)}（{place}）：{(content or '')[:200]}")
+    changed = [n for n in nodes.notes_list(app) if n["kind"] != "command" and (n["updated"] or 0) > since]   # 会话开头给的目录里没有这些
+    if changed:
+        lines.append("\n## 这期间公共记忆库新增或改动的条目（和手头的事有关时，先用命令读全文再动手，按里面写的做）")
+        lines += [f"- {nodes.NOTE_KINDS[n['kind']]}「{n['name']}」：{n['description']}" for n in changed]
     if not lines and not quoted:
         return text
     return "\n".join(lines) + f"\n{quoted}\n## {owner_name}刚发来的消息\n{text}\n"
